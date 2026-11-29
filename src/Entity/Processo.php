@@ -6,8 +6,9 @@ namespace App\Entity;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\ProcessoRepository;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: ProcessoRepository::class)]
 #[ORM\Table(name: 'processo')]
 class Processo
 {
