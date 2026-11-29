@@ -10,11 +10,16 @@ export default class extends Controller {
         this.fechar = this.fechar.bind(this);
         this.aoClicar = this.aoClicar.bind(this);
         this.aoFecharDialogo = this.aoFecharDialogo.bind(this);
+        this.aoTecla = this.aoTecla.bind(this);
         this.dialogo = document.getElementById('detalhe');
         this.botaoFechar = document.getElementById('fechar-detalhe');
+        this.menu = document.getElementById('menu-lateral');
+        this.menuFundo = this.element.querySelector('.menu-fundo');
+        this.menuAbrir = this.element.querySelector('.menu-abrir');
         this.element.addEventListener('click', this.aoClicar);
         this.botaoFechar?.addEventListener('click', this.fechar);
         this.dialogo?.addEventListener('close', this.aoFecharDialogo);
+        document.addEventListener('keydown', this.aoTecla);
         this.pedidoLista = 0;
         this.pedidoDetalhe = 0;
         this.marcarEstrelas();
@@ -25,6 +30,7 @@ export default class extends Controller {
         this.element.removeEventListener('click', this.aoClicar);
         this.botaoFechar?.removeEventListener('click', this.fechar);
         this.dialogo?.removeEventListener('close', this.aoFecharDialogo);
+        document.removeEventListener('keydown', this.aoTecla);
     }
 
     parametros(pagina = '1') {
@@ -108,6 +114,36 @@ export default class extends Controller {
                 carregando.classList.add('d-none');
                 document.getElementById('resultados')?.removeAttribute('aria-busy');
             }
+        }
+    }
+
+    abrirMenu(event) {
+        event.preventDefault();
+        this.menu.classList.add('aberto');
+        this.menuFundo.hidden = false;
+        this.menu.setAttribute('aria-hidden', 'false');
+        this.menuAbrir.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('menu-aberto');
+        this.menu.querySelector('.menu-fechar')?.focus();
+    }
+
+    fecharMenu(event) {
+        event?.preventDefault();
+        if (!this.menu.classList.contains('aberto')) {
+            return;
+        }
+
+        this.menu.classList.remove('aberto');
+        this.menuFundo.hidden = true;
+        this.menu.setAttribute('aria-hidden', 'true');
+        this.menuAbrir.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('menu-aberto');
+        this.menuAbrir.focus();
+    }
+
+    aoTecla(event) {
+        if (event.key === 'Escape') {
+            this.fecharMenu();
         }
     }
 
