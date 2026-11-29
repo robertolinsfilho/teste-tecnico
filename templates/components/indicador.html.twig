@@ -1,0 +1,11 @@
+{# Parâmetros: rotulo, valor, situacao (opcional) #}
+<article class="card h-100">
+    <div class="card-body">
+        {% if situacao is defined and situacao %}
+            {% include 'components/badge.html.twig' with { texto: situacao } only %}
+        {% else %}
+            <p class="text-secondary small mb-0">{{ rotulo }}</p>
+        {% endif %}
+        <p class="fs-3 fw-semibold mb-0 mt-2">{{ valor }}</p>
+    </div>
+</article>

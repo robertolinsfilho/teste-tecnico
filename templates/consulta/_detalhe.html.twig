@@ -1,0 +1,33 @@
+<article>
+    <header class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-1" id="detalhe-titulo">{{ processo.numero }}</h2>
+            <p class="mb-0 text-secondary">{{ processo.classe }} · {{ processo.assunto }}</p>
+        </div>
+        {% include 'components/badge.html.twig' with { texto: processo.situacao } only %}
+    </header>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Distribuição</dt>
+        <dd class="col-sm-8">{{ processo.distribuicao }}</dd>
+        <dt class="col-sm-4">Descrição</dt>
+        <dd class="col-sm-8">{{ processo.descricao }}</dd>
+    </dl>
+
+    <h3 class="h6">Partes</h3>
+    <ul class="list-unstyled mb-4">
+        {% for parte in processo.partes %}
+            <li class="mb-1">{{ parte.polo }}: {{ parte.nome }} ({{ parte.tipo }})</li>
+        {% endfor %}
+    </ul>
+
+    <h3 class="h6">Movimentações</h3>
+    <ol class="list-unstyled mb-0">
+        {% for movimentacao in processo.movimentacoes %}
+            <li class="mb-3">
+                <p class="fw-semibold mb-1">{{ movimentacao.data }} — {{ movimentacao.tipo }}</p>
+                <p class="mb-0">{{ movimentacao.descricao }}</p>
+            </li>
+        {% endfor %}
+    </ol>
+</article>

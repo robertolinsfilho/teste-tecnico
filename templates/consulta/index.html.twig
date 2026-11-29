@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Consulta de processos{% endblock %}
+
+{% block stylesheets %}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        #detalhe {
+            width: min(40rem, calc(100% - 2rem));
+            max-height: calc(100% - 2rem);
+            border: 0;
+        }
+        #detalhe::backdrop {
+            background: rgb(0 0 0 / 45%);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <main class="container py-4"
+          data-controller="consulta"
+          data-consulta-resultados-url-value="{{ path('consulta_resultados') }}"
+          data-consulta-detalhe-url-value="{{ path('consulta') }}">
+        <h1 class="h3 mb-4">Consulta de processos</h1>
+
+        <section class="row g-3 mb-4" aria-label="Indicadores">
+            <div class="col-12 col-sm-6 col-xl">
+                {% include 'components/indicador.html.twig' with {
+                    rotulo: 'Total',
+                    valor: resumo.total
+                } only %}
+            </div>
+            {% for nome in ['Em andamento', 'Aguardando ato', 'Baixado', 'Suspenso'] %}
+                <div class="col-12 col-sm-6 col-xl">
+                    {% include 'components/indicador.html.twig' with {
+                        rotulo: nome,
+                        valor: resumo.porSituacao[nome]|default(0),
+                        situacao: nome
+                    } only %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <form class="mb-4" method="get" action="{{ path('consulta') }}" id="filtros" data-action="submit->consulta#buscar">
+            <div class="row">
+                <div class="col-md-6">
+                    {% include 'components/campo_filtro.html.twig' with {
+                        id: 'termo',
+                        nome: 'termo',
+                        rotulo: 'Número ou parte',
+                        valor: termo,
+                        tipo: 'text'
+                    } only %}
+                </div>
+                <div class="col-md-6">
+                    {% include 'components/campo_filtro.html.twig' with {
+                        id: 'situacao',
+                        nome: 'situacao',
+                        rotulo: 'Situação',
+                        valor: situacao,
+                        tipo: 'select',
+                        opcoes: situacoes
+                    } only %}
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Buscar</button>
+                <a class="btn btn-outline-secondary" href="{{ path('consulta') }}" data-action="click->consulta#limpar">Limpar filtros</a>
+            </div>
+        </form>
+
+        <p class="visually-hidden" id="carregando" role="status"></p>
+        <div class="alert alert-danger d-none" id="erro-busca" role="alert">
+            Não foi possível carregar os processos. Tente novamente.
+        </div>
+
+        {% include 'consulta/_resultados.html.twig' with { processos: processos } only %}
+    </main>
+
+    <dialog id="detalhe" aria-label="Detalhes do processo">
+        <div class="p-4">
+            <p class="mb-3 d-none" id="detalhe-carregando" role="status">Carregando detalhes.</p>
+            <div class="alert alert-danger d-none" id="detalhe-erro" role="alert">
+                Não foi possível carregar o processo.
+            </div>
+            <div id="detalhe-conteudo"></div>
+            <div class="text-end mt-3">
+                <button class="btn btn-secondary" type="button" id="fechar-detalhe">Fechar</button>
+            </div>
+        </div>
+    </dialog>
+{% endblock %}

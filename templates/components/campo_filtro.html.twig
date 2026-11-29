@@ -1,0 +1,23 @@
+{# Parâmetros: id, nome, rotulo, valor, tipo (text ou select), opcoes (só no select) #}
+<div class="mb-3">
+    <label class="form-label" for="{{ id }}">{{ rotulo }}</label>
+    {% if tipo == 'select' %}
+        <select class="form-select" id="{{ id }}" name="{{ nome }}">
+            {% for opcao in opcoes|default([]) %}
+                <option value="{{ opcao }}"{% if opcao == valor %} selected{% endif %}>
+                    {{ opcao == 'todas' ? 'Todas' : opcao }}
+                </option>
+            {% endfor %}
+        </select>
+    {% else %}
+        <input
+            class="form-control"
+            type="search"
+            id="{{ id }}"
+            name="{{ nome }}"
+            value="{{ valor|default('') }}"
+            placeholder="Número do processo ou nome da parte"
+            autocomplete="off"
+        >
+    {% endif %}
+</div>

@@ -1,0 +1,8 @@
+{# Parâmetro: texto (situação do processo) #}
+{% set tons = {
+    'Em andamento': 'text-bg-primary',
+    'Aguardando ato': 'text-bg-warning',
+    'Baixado': 'text-bg-secondary',
+    'Suspenso': 'text-bg-dark'
+} %}
+<span class="badge rounded-pill {{ tons[texto]|default('text-bg-light') }}">{{ texto }}</span>

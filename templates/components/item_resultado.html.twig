@@ -1,0 +1,30 @@
+{# Parâmetros: processo (id, numero, partes, classe, situacao, ultimaMovimentacao), modo (linha ou cartao) #}
+{% if modo == 'linha' %}
+    <tr>
+        <td>{{ processo.numero }}</td>
+        <td>{{ processo.partes }}</td>
+        <td>{{ processo.classe }}</td>
+        <td>{% include 'components/badge.html.twig' with { texto: processo.situacao } only %}</td>
+        <td>{{ processo.ultimaMovimentacao }}</td>
+        <td class="text-end">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-detalhe-id="{{ processo.id }}">
+                Detalhes
+            </button>
+        </td>
+    </tr>
+{% else %}
+    <article class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h2 class="h6 mb-0">{{ processo.numero }}</h2>
+                {% include 'components/badge.html.twig' with { texto: processo.situacao } only %}
+            </div>
+            <p class="mb-1"><span class="text-secondary">Partes:</span> {{ processo.partes }}</p>
+            <p class="mb-1"><span class="text-secondary">Classe:</span> {{ processo.classe }}</p>
+            <p class="mb-3"><span class="text-secondary">Última movimentação:</span> {{ processo.ultimaMovimentacao }}</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-detalhe-id="{{ processo.id }}">
+                Detalhes
+            </button>
+        </div>
+    </article>
+{% endif %}
