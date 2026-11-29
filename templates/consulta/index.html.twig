@@ -19,12 +19,22 @@
                 </nav>
                 <span class="usuario ms-auto">
                     <i class="bi bi-bell" aria-hidden="true"></i>
-                    <span class="avatar" aria-hidden="true">US</span>
-                    Usuário
-                    <form method="post" action="{{ path('app_logout') }}">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                        <button class="sair" type="submit">Sair</button>
-                    </form>
+                    <div class="usuario-menu">
+                        <button type="button" class="usuario-abrir" data-action="click->consulta#alternarUsuario" aria-expanded="false" aria-controls="menu-usuario" aria-haspopup="menu">
+                            <span class="avatar" aria-hidden="true">US</span>
+                            <span class="usuario-nome">Usuário</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div id="menu-usuario" class="usuario-painel" role="menu" hidden>
+                            <form method="post" action="{{ path('app_logout') }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button class="usuario-sair" type="submit" role="menuitem">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                    Sair
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </span>
             </div>
         </header>
