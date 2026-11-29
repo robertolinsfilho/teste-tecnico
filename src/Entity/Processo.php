@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Repository\ProcessoRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
-use App\Repository\ProcessoRepository;
 
 #[ORM\Entity(repositoryClass: ProcessoRepository::class)]
 #[ORM\Table(name: 'processo')]

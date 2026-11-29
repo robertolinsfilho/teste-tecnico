@@ -21,11 +21,11 @@ class ProcessoRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return list<array{id: int, numero: string, partes: string, classe: string, situacao: string, ultimaMovimentacao: string}>
+     * @return list<array{id: int, numero: string, partes: string, classe: string, situacao: string, ultimaMovimentacao: string, ultimaData: string}>
      */
-    public function buscar(string $termo = '', string $situacao = ''): array
+    public function buscar(string $numero = '', string $parte = '', string $situacao = '', string $ordenar = 'ultima'): array
     {
-        $ids = $this->idsFiltrados($termo, $situacao);
+        $ids = $this->idsFiltrados($numero, $parte, $situacao);
 
         if ($ids === []) {
             return [];
@@ -37,7 +37,7 @@ class ProcessoRepository extends ServiceEntityRepository
             ->innerJoin('processo.situacao', 'situacao')
             ->where('processo.id IN (:ids)')
             ->setParameter('ids', $ids)
-            ->orderBy('processo.dataUltimaMov', 'DESC')
+            ->orderBy($ordenar === 'numero' ? 'processo.numeroProcesso' : 'processo.dataUltimaMov', $ordenar === 'numero' ? 'ASC' : 'DESC')
             ->getQuery()
             ->getResult();
 
@@ -58,7 +58,8 @@ class ProcessoRepository extends ServiceEntityRepository
                 'partes' => implode(', ', $nomes),
                 'classe' => $processo->getClasse()->getDescricao(),
                 'situacao' => $processo->getSituacao()->getDescricao(),
-                'ultimaMovimentacao' => $ultimas[$id] ?? '',
+                'ultimaMovimentacao' => $ultimas[$id]['tipo'] ?? '',
+                'ultimaData' => $ultimas[$id]['data'] ?? '',
             ];
         }
 
@@ -146,7 +147,7 @@ class ProcessoRepository extends ServiceEntityRepository
     /**
      * @return list<int>
      */
-    private function idsFiltrados(string $termo, string $situacao): array
+    private function idsFiltrados(string $numero, string $parte, string $situacao): array
     {
         $qb = $this->createQueryBuilder('processo')
             ->select('DISTINCT processo.id')
@@ -154,11 +155,17 @@ class ProcessoRepository extends ServiceEntityRepository
             ->leftJoin(ProcessoParte::class, 'processoParte', 'WITH', 'processoParte.processo = processo')
             ->leftJoin('processoParte.parte', 'parte');
 
-        $termo = trim($termo);
+        $numero = trim($numero);
+        $parte = trim($parte);
 
-        if ($termo !== '') {
-            $qb->andWhere('LOWER(processo.numeroProcesso) LIKE :termo OR LOWER(parte.nome) LIKE :termo')
-                ->setParameter('termo', '%'.$this->prepararTermo($termo).'%');
+        if ($numero !== '') {
+            $qb->andWhere('LOWER(processo.numeroProcesso) LIKE :numero')
+                ->setParameter('numero', '%'.$this->prepararTermo($numero).'%');
+        }
+
+        if ($parte !== '') {
+            $qb->andWhere('LOWER(parte.nome) LIKE :parte')
+                ->setParameter('parte', '%'.$this->prepararTermo($parte).'%');
         }
 
         if ($situacao !== '' && mb_strtolower($situacao) !== 'todas') {
@@ -206,14 +213,15 @@ class ProcessoRepository extends ServiceEntityRepository
 
     /**
      * @param list<int> $ids
-     * @return array<int, string>
+     * @return array<int, array{tipo: string, data: string}>
      */
     private function ultimasMovimentacoes(array $ids): array
     {
         $movimentacoes = $this->getEntityManager()->createQueryBuilder()
-            ->select('movimentacao', 'processo')
+            ->select('movimentacao', 'processo', 'tipo')
             ->from(Movimentacao::class, 'movimentacao')
             ->innerJoin('movimentacao.processo', 'processo')
+            ->innerJoin('movimentacao.tipoMovimento', 'tipo')
             ->where('processo.id IN (:ids)')
             ->setParameter('ids', $ids)
             ->orderBy('movimentacao.dataMovimentacao', 'DESC')
@@ -229,8 +237,10 @@ class ProcessoRepository extends ServiceEntityRepository
                 continue;
             }
 
-            $ultimas[$id] = $movimentacao->getDataMovimentacao()->format('d/m/Y H:i')
-                .' - '.$movimentacao->getDescricao();
+            $ultimas[$id] = [
+                'tipo' => $movimentacao->getTipoMovimento()->getDescricao(),
+                'data' => $movimentacao->getDataMovimentacao()->format('d/m/Y'),
+            ];
         }
 
         return $ultimas;
