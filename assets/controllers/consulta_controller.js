@@ -17,6 +17,8 @@ export default class extends Controller {
         this.dialogo?.addEventListener('close', this.aoFecharDialogo);
         this.pedidoLista = 0;
         this.pedidoDetalhe = 0;
+        this.marcarEstrelas();
+        this.aplicarFavoritos();
     }
 
     disconnect() {
@@ -25,19 +27,52 @@ export default class extends Controller {
         this.dialogo?.removeEventListener('close', this.aoFecharDialogo);
     }
 
+    parametros(pagina = '1') {
+        const params = new URLSearchParams({
+            numero: document.getElementById('numero').value.trim(),
+            parte: document.getElementById('parte').value.trim(),
+            situacao: document.getElementById('situacao').value,
+            ordenar: document.getElementById('ordenar')?.value || 'ultima',
+            pagina: String(pagina),
+        });
+
+        if (new URLSearchParams(window.location.search).get('favoritos') === '1') {
+            params.set('favoritos', '1');
+        }
+
+        return params;
+    }
+
     async buscar(event) {
         event.preventDefault();
-        const termo = document.getElementById('termo').value.trim();
-        const situacao = document.getElementById('situacao').value;
-        const params = new URLSearchParams({ termo, situacao });
+        const params = this.parametros('1');
+        params.delete('favoritos');
         await this.carregarLista(`${this.resultadosUrlValue}?${params.toString()}`, params);
     }
 
     async limpar(event) {
         event.preventDefault();
-        document.getElementById('termo').value = '';
+        document.getElementById('numero').value = '';
+        document.getElementById('parte').value = '';
         document.getElementById('situacao').value = 'todas';
-        const params = new URLSearchParams({ termo: '', situacao: 'todas' });
+        const ordenar = document.getElementById('ordenar');
+        if (ordenar) {
+            ordenar.value = 'ultima';
+        }
+        const params = this.parametros('1');
+        params.delete('favoritos');
+        await this.carregarLista(`${this.resultadosUrlValue}?${params.toString()}`, params);
+    }
+
+    async ordenar(event) {
+        const params = this.parametros('1');
+        params.set('ordenar', event.target.value);
+        await this.carregarLista(`${this.resultadosUrlValue}?${params.toString()}`, params);
+    }
+
+    async paginar(event) {
+        event.preventDefault();
+        const params = this.parametros(event.currentTarget.dataset.pagina);
         await this.carregarLista(`${this.resultadosUrlValue}?${params.toString()}`, params);
     }
 
@@ -47,6 +82,7 @@ export default class extends Controller {
         const carregando = document.getElementById('carregando');
         erro.classList.add('d-none');
         carregando.textContent = 'Carregando processos.';
+        carregando.classList.remove('d-none');
         document.getElementById('resultados')?.setAttribute('aria-busy', 'true');
 
         try {
@@ -59,10 +95,9 @@ export default class extends Controller {
                 return;
             }
             document.getElementById('resultados').outerHTML = html;
-            const consulta = params.get('termo') === '' && params.get('situacao') === 'todas'
-                ? window.location.pathname
-                : `${window.location.pathname}?${params.toString()}`;
-            history.replaceState(null, '', consulta);
+            history.replaceState(null, '', this.urlConsulta(params));
+            this.marcarEstrelas();
+            this.aplicarFavoritos();
         } catch (e) {
             if (pedido === this.pedidoLista) {
                 erro.classList.remove('d-none');
@@ -70,12 +105,20 @@ export default class extends Controller {
         } finally {
             if (pedido === this.pedidoLista) {
                 carregando.textContent = '';
+                carregando.classList.add('d-none');
                 document.getElementById('resultados')?.removeAttribute('aria-busy');
             }
         }
     }
 
     aoClicar(event) {
+        const estrela = event.target.closest('[data-favorito]');
+        if (estrela) {
+            event.preventDefault();
+            this.alternarFavorito(estrela);
+            return;
+        }
+
         const botao = event.target.closest('[data-detalhe-id]');
         if (!botao) {
             return;
@@ -105,6 +148,7 @@ export default class extends Controller {
             }
             conteudo.innerHTML = html;
             carregando.classList.add('d-none');
+            this.marcarEstrelas();
             const titulo = conteudo.querySelector('h2');
             if (titulo) {
                 titulo.tabIndex = -1;
@@ -127,5 +171,84 @@ export default class extends Controller {
         document.getElementById('detalhe-erro').classList.add('d-none');
         document.getElementById('detalhe-carregando').classList.add('d-none');
         this.ultimoFoco?.focus();
+    }
+
+    urlConsulta(params) {
+        const limpos = new URLSearchParams();
+        params.forEach((valor, chave) => {
+            if (valor === '' || (chave === 'situacao' && valor === 'todas') || (chave === 'ordenar' && valor === 'ultima') || (chave === 'pagina' && valor === '1')) {
+                return;
+            }
+            limpos.set(chave, valor);
+        });
+        const consulta = limpos.toString();
+
+        return consulta === '' ? window.location.pathname : `${window.location.pathname}?${consulta}`;
+    }
+
+    idsFavoritos() {
+        try {
+            const ids = JSON.parse(sessionStorage.getItem('processos-favoritos') || '[]');
+
+            return Array.isArray(ids) ? ids.map(String) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    alternarFavorito(botao) {
+        const ids = new Set(this.idsFavoritos());
+        const id = botao.dataset.favorito;
+        if (ids.has(id)) {
+            ids.delete(id);
+        } else {
+            ids.add(id);
+        }
+        sessionStorage.setItem('processos-favoritos', JSON.stringify([...ids]));
+        this.marcarEstrelas();
+        this.aplicarFavoritos();
+    }
+
+    marcarEstrelas() {
+        const ids = new Set(this.idsFavoritos());
+        document.querySelectorAll('[data-favorito]').forEach((botao) => {
+            const ativo = ids.has(botao.dataset.favorito);
+            botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+            botao.setAttribute('aria-label', ativo ? 'Remover dos favoritos' : 'Marcar como favorito');
+            const icone = botao.querySelector('i');
+            if (icone) {
+                icone.className = ativo ? 'bi bi-star-fill' : 'bi bi-star';
+            }
+        });
+    }
+
+    aplicarFavoritos() {
+        document.querySelectorAll('#resultados [data-processo-id]').forEach((item) => {
+            item.classList.remove('d-none');
+        });
+        const aviso = document.getElementById('vazio-favoritos');
+        if (new URLSearchParams(window.location.search).get('favoritos') !== '1') {
+            aviso?.classList.add('d-none');
+
+            return;
+        }
+
+        const ids = new Set(this.idsFavoritos());
+        let visiveis = 0;
+        document.querySelectorAll('#resultados tr[data-processo-id]').forEach((item) => {
+            const mostrar = ids.has(item.dataset.processoId);
+            item.classList.toggle('d-none', !mostrar);
+            if (mostrar) {
+                visiveis += 1;
+            }
+        });
+        document.querySelectorAll('#resultados article[data-processo-id]').forEach((item) => {
+            item.classList.toggle('d-none', !ids.has(item.dataset.processoId));
+        });
+        aviso?.classList.toggle('d-none', visiveis > 0);
+        const contagem = document.getElementById('contagem-resultados');
+        if (contagem) {
+            contagem.textContent = `${visiveis} ${visiveis === 1 ? 'processo' : 'processos'}`;
+        }
     }
 }
