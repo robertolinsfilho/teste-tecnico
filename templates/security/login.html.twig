@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block body %}
+    <main class="login-pagina">
+        <form class="login-cartao" method="post" action="{{ path('app_login') }}">
+            <div class="login-selo" aria-hidden="true"><i class="bi bi-bank"></i></div>
+            <p class="login-marca">Portal Jurídico</p>
+            <h1 class="titulo">Entrar</h1>
+            <p class="subtitulo">Use o usuário e a senha para consultar os processos.</p>
+
+            {% if erro %}
+                <div class="alert alert-danger" role="alert">Usuário ou senha inválidos.</div>
+            {% endif %}
+
+            <div class="login-campos">
+                <div class="mb-3">
+                    <label class="form-label" for="usuario">Usuário</label>
+                    <div class="campo-icone">
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                        <input class="form-control com-icone" type="text" id="usuario" name="_username" value="{{ ultimo_usuario }}" autocomplete="username" required autofocus>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="senha">Senha</label>
+                    <div class="campo-icone">
+                        <i class="bi bi-lock" aria-hidden="true"></i>
+                        <input class="form-control com-icone" type="password" id="senha" name="_password" autocomplete="current-password" required>
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button class="btn btn-buscar w-100" type="submit">Entrar</button>
+            <p class="login-dica">Demonstração: usuário <strong>usuario</strong> · senha <strong>consulta</strong>.</p>
+        </form>
+    </main>
+{% endblock %}
