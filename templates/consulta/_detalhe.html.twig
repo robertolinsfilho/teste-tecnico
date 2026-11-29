@@ -1,30 +1,44 @@
-<article>
-    <header class="d-flex justify-content-between align-items-start gap-2 mb-3">
-        <div>
-            <h2 class="h5 mb-1" id="detalhe-titulo">{{ processo.numero }}</h2>
-            <p class="mb-0 text-secondary">{{ processo.classe }} · {{ processo.assunto }}</p>
-        </div>
-        {% include 'components/badge.html.twig' with { texto: processo.situacao } only %}
-    </header>
+<article class="detalhe-corpo">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+        <h2 class="h5 mb-0" id="detalhe-titulo">{{ processo.numero }}</h2>
+        <button type="button" class="btn-estrela" data-favorito="{{ processo.id }}" aria-pressed="false" aria-label="Marcar como favorito">
+            <i class="bi bi-star" aria-hidden="true"></i>
+        </button>
+    </div>
 
-    <dl class="row mb-4">
-        <dt class="col-sm-4">Distribuição</dt>
-        <dd class="col-sm-8">{{ processo.distribuicao }}</dd>
-        <dt class="col-sm-4">Descrição</dt>
-        <dd class="col-sm-8">{{ processo.descricao }}</dd>
+    <dl class="detalhe-dados">
+        <div>
+            <dt><i class="bi bi-folder2" aria-hidden="true"></i> Classe</dt>
+            <dd>{{ processo.classe }}</dd>
+        </div>
+        <div>
+            <dt><i class="bi bi-card-text" aria-hidden="true"></i> Assunto</dt>
+            <dd>{{ processo.assunto }}</dd>
+        </div>
+        <div>
+            <dt><i class="bi bi-people" aria-hidden="true"></i> Partes</dt>
+            <dd>
+                {% for parte in processo.partes %}
+                    {{- loop.first ? '' : ' • ' -}}{{ parte.nome }}
+                {% endfor %}
+            </dd>
+        </div>
+        <div>
+            <dt><i class="bi bi-circle-half" aria-hidden="true"></i> Situação</dt>
+            <dd>{% include 'components/badge.html.twig' with { texto: processo.situacao } only %}</dd>
+        </div>
+        <div>
+            <dt><i class="bi bi-calendar3" aria-hidden="true"></i> Distribuição</dt>
+            <dd>{{ processo.distribuicao }}</dd>
+        </div>
     </dl>
 
-    <h3 class="h6">Partes</h3>
-    <ul class="list-unstyled mb-4">
-        {% for parte in processo.partes %}
-            <li class="mb-1">{{ parte.polo }}: {{ parte.nome }} ({{ parte.tipo }})</li>
-        {% endfor %}
-    </ul>
+    <p class="text-secondary">{{ processo.descricao }}</p>
 
     <h3 class="h6">Movimentações</h3>
-    <ol class="list-unstyled mb-0">
+    <ol class="movimentacoes">
         {% for movimentacao in processo.movimentacoes %}
-            <li class="mb-3">
+            <li>
                 <p class="fw-semibold mb-1">{{ movimentacao.data }} — {{ movimentacao.tipo }}</p>
                 <p class="mb-0">{{ movimentacao.descricao }}</p>
             </li>

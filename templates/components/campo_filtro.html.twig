@@ -1,5 +1,5 @@
-{# Parâmetros: id, nome, rotulo, valor, tipo (text ou select), opcoes (só no select) #}
-<div class="mb-3">
+{# Parâmetros: id, nome, rotulo, valor, tipo (text ou select), opcoes, placeholder, icone #}
+<div>
     <label class="form-label" for="{{ id }}">{{ rotulo }}</label>
     {% if tipo == 'select' %}
         <select class="form-select" id="{{ id }}" name="{{ nome }}">
@@ -10,14 +10,19 @@
             {% endfor %}
         </select>
     {% else %}
-        <input
-            class="form-control"
-            type="search"
-            id="{{ id }}"
-            name="{{ nome }}"
-            value="{{ valor|default('') }}"
-            placeholder="Número do processo ou nome da parte"
-            autocomplete="off"
-        >
+        <div class="campo-icone">
+            {% if icone is defined %}
+                <i class="bi bi-{{ icone }}" aria-hidden="true"></i>
+            {% endif %}
+            <input
+                class="form-control{% if icone is defined %} com-icone{% endif %}"
+                type="search"
+                id="{{ id }}"
+                name="{{ nome }}"
+                value="{{ valor|default('') }}"
+                placeholder="{{ placeholder|default('') }}"
+                autocomplete="off"
+            >
+        </div>
     {% endif %}
 </div>

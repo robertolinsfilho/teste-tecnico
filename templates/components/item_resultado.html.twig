@@ -1,30 +1,42 @@
 {# Parâmetros: processo (id, numero, partes, classe, situacao, ultimaMovimentacao), modo (linha ou cartao) #}
+{% set partes = processo.partes|replace({', ': ' • '}) %}
 {% if modo == 'linha' %}
-    <tr>
-        <td>{{ processo.numero }}</td>
-        <td>{{ processo.partes }}</td>
+    <tr data-processo-id="{{ processo.id }}">
+        <td class="numero">{{ processo.numero }}</td>
+        <td>{{ partes }}</td>
         <td>{{ processo.classe }}</td>
         <td>{% include 'components/badge.html.twig' with { texto: processo.situacao } only %}</td>
-        <td>{{ processo.ultimaMovimentacao }}</td>
-        <td class="text-end">
-            <button type="button" class="btn btn-outline-primary btn-sm" data-detalhe-id="{{ processo.id }}">
-                Detalhes
+        <td class="movimentacao">
+            <span>{{ processo.ultimaMovimentacao }}</span>
+            <small>{{ processo.ultimaData }}</small>
+        </td>
+        <td class="text-end text-nowrap">
+            <button type="button" class="acao-detalhe" data-detalhe-id="{{ processo.id }}">
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Detalhes
+            </button>
+            <button type="button" class="btn-estrela" data-favorito="{{ processo.id }}" aria-pressed="false" aria-label="Marcar como favorito">
+                <i class="bi bi-star" aria-hidden="true"></i>
             </button>
         </td>
     </tr>
 {% else %}
-    <article class="card mb-3">
+    <article class="card processo-card mb-3" data-processo-id="{{ processo.id }}">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                <h2 class="h6 mb-0">{{ processo.numero }}</h2>
+                <h2 class="h6 mb-0 numero">{{ processo.numero }}</h2>
                 {% include 'components/badge.html.twig' with { texto: processo.situacao } only %}
             </div>
-            <p class="mb-1"><span class="text-secondary">Partes:</span> {{ processo.partes }}</p>
+            <p class="mb-1"><span class="text-secondary">Partes:</span> {{ partes }}</p>
             <p class="mb-1"><span class="text-secondary">Classe:</span> {{ processo.classe }}</p>
-            <p class="mb-3"><span class="text-secondary">Última movimentação:</span> {{ processo.ultimaMovimentacao }}</p>
-            <button type="button" class="btn btn-outline-primary btn-sm" data-detalhe-id="{{ processo.id }}">
-                Detalhes
-            </button>
+            <p class="mb-3"><span class="text-secondary">Última movimentação:</span> {{ processo.ultimaMovimentacao }} <span class="text-secondary">{{ processo.ultimaData }}</span></p>
+            <div class="d-flex justify-content-between align-items-center">
+                <button type="button" class="acao-detalhe" data-detalhe-id="{{ processo.id }}">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Detalhes
+                </button>
+                <button type="button" class="btn-estrela" data-favorito="{{ processo.id }}" aria-pressed="false" aria-label="Marcar como favorito">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
     </article>
 {% endif %}

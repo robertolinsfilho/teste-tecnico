@@ -1,11 +1,10 @@
-{# Parâmetros: rotulo, valor, situacao (opcional) #}
-<article class="card h-100">
-    <div class="card-body">
-        {% if situacao is defined and situacao %}
-            {% include 'components/badge.html.twig' with { texto: situacao } only %}
-        {% else %}
-            <p class="text-secondary small mb-0">{{ rotulo }}</p>
-        {% endif %}
-        <p class="fs-3 fw-semibold mb-0 mt-2">{{ valor }}</p>
-    </div>
+{# Parâmetros: rotulo, valor, icone, tom #}
+<article class="indicador">
+    <span class="indicador-icone tom-{{ tom|default('total') }}" aria-hidden="true">
+        <i class="bi bi-{{ icone|default('folder2') }}"></i>
+    </span>
+    <span>
+        <strong>{{ valor }}</strong>
+        <small>{{ rotulo }}</small>
+    </span>
 </article>
