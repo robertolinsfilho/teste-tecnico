@@ -25,7 +25,7 @@ class Movimentacao
     #[ORM\JoinColumn(name: 'cod_tipo_mov', referencedColumnName: 'cod_tipo_mov', nullable: false)]
     private TipoMovimento $tipoMovimento;
 
-    #[ORM\Column(name: 'data_movimentacao', type: 'datetime')]
+    #[ORM\Column(name: 'data_movimentacao', type: 'datetime_immutable')]
     private DateTimeImmutable $dataMovimentacao;
 
     #[ORM\Column(name: 'descricao', type: 'text')]

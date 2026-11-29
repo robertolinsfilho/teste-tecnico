@@ -31,10 +31,10 @@ class Processo
     #[ORM\JoinColumn(name: 'cod_sit', referencedColumnName: 'cod_sit', nullable: false)]
     private Situacao $situacao;
 
-    #[ORM\Column(name: 'data_distribuicao', type: 'date')]
+    #[ORM\Column(name: 'data_distribuicao', type: 'date_immutable')]
     private DateTimeImmutable $dataDistribuicao;
 
-    #[ORM\Column(name: 'data_ultima_mov', type: 'datetime')]
+    #[ORM\Column(name: 'data_ultima_mov', type: 'datetime_immutable')]
     private DateTimeImmutable $dataUltimaMov;
 
     #[ORM\Column(name: 'descricao', type: 'text')]
