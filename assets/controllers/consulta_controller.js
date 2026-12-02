@@ -16,9 +16,6 @@ export default class extends Controller {
         this.menu = document.getElementById('menu-lateral');
         this.menuFundo = this.element.querySelector('.menu-fundo');
         this.menuAbrir = this.element.querySelector('.menu-abrir');
-        this.usuarioMenu = this.element.querySelector('.usuario-menu');
-        this.usuarioPainel = document.getElementById('menu-usuario');
-        this.usuarioAbrir = this.element.querySelector('.usuario-abrir');
         this.element.addEventListener('click', this.aoClicar);
         this.botaoFechar?.addEventListener('click', this.fechar);
         this.dialogo?.addEventListener('close', this.aoFecharDialogo);
@@ -122,7 +119,6 @@ export default class extends Controller {
 
     abrirMenu(event) {
         event.preventDefault();
-        this.fecharUsuario();
         this.menu.classList.add('aberto');
         this.menuFundo.hidden = false;
         this.menu.setAttribute('aria-hidden', 'false');
@@ -145,49 +141,13 @@ export default class extends Controller {
         this.menuAbrir.focus();
     }
 
-    alternarUsuario(event) {
-        event.preventDefault();
-        if (this.usuarioPainel.hidden) {
-            this.usuarioPainel.hidden = false;
-            this.usuarioAbrir.setAttribute('aria-expanded', 'true');
-            return;
-        }
-
-        this.fecharUsuario();
-    }
-
-    fecharUsuario() {
-        if (!this.usuarioPainel || this.usuarioPainel.hidden) {
-            return;
-        }
-
-        this.usuarioPainel.hidden = true;
-        this.usuarioAbrir.setAttribute('aria-expanded', 'false');
-    }
-
     aoTecla(event) {
-        if (event.key !== 'Escape') {
-            return;
-        }
-
-        if (this.menu.classList.contains('aberto')) {
+        if (event.key === 'Escape') {
             this.fecharMenu();
-            return;
         }
-
-        if (this.dialogo?.open || this.usuarioPainel?.hidden) {
-            return;
-        }
-
-        this.fecharUsuario();
-        this.usuarioAbrir.focus();
     }
 
     aoClicar(event) {
-        if (this.usuarioPainel && !this.usuarioPainel.hidden && !event.target.closest('.usuario-menu')) {
-            this.fecharUsuario();
-        }
-
         const estrela = event.target.closest('[data-favorito]');
         if (estrela) {
             event.preventDefault();
