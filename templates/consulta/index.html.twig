@@ -12,29 +12,15 @@
                     <i class="bi bi-list" aria-hidden="true"></i>
                     <span class="visually-hidden">Abrir menu</span>
                 </button>
-                <a class="marca fw-semibold" href="{{ path('consulta') }}"><i class="bi bi-bank me-2" aria-hidden="true"></i>Portal Jurídico</a>
+                <a class="marca fw-semibold" href="{{ path('inicio') }}"><i class="bi bi-bank me-2" aria-hidden="true"></i>Portal Jurídico</a>
                 <nav class="nav-portal" aria-label="Seções">
-                    <a class="{{ favoritos ? '' : 'ativo' }}" href="{{ path('consulta') }}" {% if not favoritos %}aria-current="page"{% endif %}><i class="bi bi-folder2 me-1" aria-hidden="true"></i>Processos</a>
-                    <a class="{{ favoritos ? 'ativo' : '' }}" href="{{ path('consulta') }}?favoritos=1" {% if favoritos %}aria-current="page"{% endif %}><i class="bi bi-star me-1" aria-hidden="true"></i>Favoritos</a>
+                    <a class="{{ favoritos ? '' : 'ativo' }}" href="{{ path('inicio') }}" {% if not favoritos %}aria-current="page"{% endif %}><i class="bi bi-folder2 me-1" aria-hidden="true"></i>Processos</a>
+                    <a class="{{ favoritos ? 'ativo' : '' }}" href="{{ path('inicio') }}?favoritos=1" {% if favoritos %}aria-current="page"{% endif %}><i class="bi bi-star me-1" aria-hidden="true"></i>Favoritos</a>
                 </nav>
                 <span class="usuario ms-auto">
                     <i class="bi bi-bell" aria-hidden="true"></i>
-                    <div class="usuario-menu">
-                        <button type="button" class="usuario-abrir" data-action="click->consulta#alternarUsuario" aria-expanded="false" aria-controls="menu-usuario" aria-haspopup="menu">
-                            <span class="avatar" aria-hidden="true">US</span>
-                            <span class="usuario-nome">Usuário</span>
-                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
-                        </button>
-                        <div id="menu-usuario" class="usuario-painel" role="menu" hidden>
-                            <form method="post" action="{{ path('app_logout') }}">
-                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                                <button class="usuario-sair" type="submit" role="menuitem">
-                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                                    Sair
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                    <span class="avatar" aria-hidden="true">US</span>
+                    Usuário
                 </span>
             </div>
         </header>
@@ -48,12 +34,8 @@
                 </button>
             </div>
             <nav class="menu-links" aria-label="Seções">
-                <a href="{{ path('consulta') }}" {% if not favoritos %}aria-current="page"{% endif %}><i class="bi bi-folder2" aria-hidden="true"></i>Processos</a>
-                <a href="{{ path('consulta') }}?favoritos=1" {% if favoritos %}aria-current="page"{% endif %}><i class="bi bi-star" aria-hidden="true"></i>Favoritos</a>
-                <form method="post" action="{{ path('app_logout') }}">
-                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-                    <button class="menu-sair" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
-                </form>
+                <a href="{{ path('inicio') }}" {% if not favoritos %}aria-current="page"{% endif %}><i class="bi bi-folder2" aria-hidden="true"></i>Processos</a>
+                <a href="{{ path('inicio') }}?favoritos=1" {% if favoritos %}aria-current="page"{% endif %}><i class="bi bi-star" aria-hidden="true"></i>Favoritos</a>
             </nav>
         </aside>
 
@@ -61,7 +43,7 @@
             <h1 class="titulo mb-1">{{ favoritos ? 'Meus favoritos' : 'Consulta de processos' }}</h1>
             <p class="subtitulo mb-4">Pesquise e acompanhe processos judiciais de forma rápida e segura.</p>
 
-            <form class="cartao p-3 p-md-4 mb-4" method="get" action="{{ path('consulta') }}" id="filtros" data-action="submit->consulta#buscar">
+            <form class="cartao p-3 p-md-4 mb-4" method="get" action="{{ path('inicio') }}" id="filtros" data-action="submit->consulta#buscar">
                 <div class="row g-3 align-items-end">
                     <div class="col-lg-4">
                         {% include 'components/campo_filtro.html.twig' with {
@@ -97,7 +79,7 @@
                     </div>
                     <div class="col-lg-3 d-flex flex-wrap gap-2">
                         <button class="btn btn-buscar" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
-                        <a class="btn btn-limpar" href="{{ path('consulta') }}" data-action="click->consulta#limpar">Limpar filtros</a>
+                        <a class="btn btn-limpar" href="{{ path('inicio') }}" data-action="click->consulta#limpar">Limpar filtros</a>
                     </div>
                 </div>
             </form>

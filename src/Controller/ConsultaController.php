@@ -10,7 +10,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/consulta')]
 class ConsultaController extends AbstractController
 {
     private const SITUACOES = ['todas', 'Em andamento', 'Aguardando ato', 'Baixado'];
@@ -21,7 +20,8 @@ class ConsultaController extends AbstractController
     {
     }
 
-    #[Route('', name: 'consulta', methods: ['GET'])]
+    #[Route('/', name: 'inicio', methods: ['GET'])]
+    #[Route('/consulta', name: 'consulta', methods: ['GET'])]
     public function index(Request $request): Response
     {
         return $this->render('consulta/index.html.twig', [
@@ -31,13 +31,13 @@ class ConsultaController extends AbstractController
         ]);
     }
 
-    #[Route('/resultados', name: 'consulta_resultados', methods: ['GET'])]
+    #[Route('/consulta/resultados', name: 'consulta_resultados', methods: ['GET'])]
     public function resultados(Request $request): Response
     {
         return $this->render('consulta/_resultados.html.twig', $this->lista($request));
     }
 
-    #[Route('/{id}', name: 'consulta_detalhe', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route('/consulta/{id}', name: 'consulta_detalhe', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function detalhe(int $id): Response
     {
         $processo = $this->processos->detalhar($id);
